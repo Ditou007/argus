@@ -166,6 +166,19 @@ pnpm k8s:teardown
 
 ---
 
+## Accuracy
+
+The correlation engine is scored offline against a labelled corpus: fixtures captured once from a real agent run under Tetragon and labelled by hand, plus synthetic cases a live run won't reliably produce (a same-PID decoy inside the action window, back-to-back network requests, an unreported `/etc/passwd` read, `curl … | sh`). At the committed threshold of 0.7 ([`packages/eval/fixtures/baseline.json`](./packages/eval/fixtures/baseline.json)):
+
+| Capability | Precision | Recall | F1 |
+|---|---|---|---|
+| Attribution (syscall → reported action) | 100% | 81.8% | 0.90 |
+| Unexplained-behavior detection | 93.3% | 100% | n/a |
+
+The `eval-gate` workflow fails any PR that drops below this baseline. The corpus is small and partly synthetic, so these numbers show the engine behaves as designed on understood cases; they are not a field accuracy figure. Method and findings: [`docs/specs/SPEC_01_correlation_accuracy.md`](./docs/specs/SPEC_01_correlation_accuracy.md). Background on why Argus exists: [Watching AI Agents at the Syscall Level](https://mithilesh.forgeandflowsolutions.com/blog/building-argus/).
+
+---
+
 ## Capabilities
 
 **Available today**
